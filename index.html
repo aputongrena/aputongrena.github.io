@@ -122,7 +122,7 @@
           </span>
           <span class="hero-badge" role="listitem">
             <span class="badge-dot"></span>
-            <span data-i18n="hero.badge3">308.2 FPS TensorRT FP16 端到端</span>
+            <span data-i18n="hero.badge3">316.7 FPS TensorRT FP16 端到端</span>
           </span>
           <span class="hero-badge" role="listitem">
             <span class="badge-dot cyan"></span>
@@ -344,34 +344,34 @@
 
             <div class="card-body">
               <div class="card-top-meta">
-                <span class="pill pill-amber" data-i18n="homelite.badge">Research · 论文撰写中</span>
+                <span class="pill pill-amber" data-i18n="homelite.badge">Research · 论文投稿中</span>
               </div>
 
               <h3 class="card-title" data-i18n="homelite.title">HomeLite-YOLO（边缘视觉感知）</h3>
               <p class="card-summary" data-i18n="homelite.summary">
-                面向室内扫地机器人的轻量化实时障碍物检测与零推理开销知识蒸馏研究。仅保留纯净部署权重结构，在不增加部署期算力的前提下兼顾端侧吞吐与低尾延迟；当前展示为独立感知渲染预览，训练脚本与权重暂未公开。
+                面向室内扫地机器人的轻量化实时障碍物检测与零推理开销知识蒸馏研究（v8 干净 nc=5 基准实测）：较 YOLOv8n 参数量降 14.55%、GFLOPs 降 11.01%、TensorRT FP16 引擎缩小 36.8%，端到端吞吐 316.7 FPS（P90 3.171 ms），mAP@0.5 提升 +2.87 pt（p=0.0012）。当前展示为独立感知渲染预览，暂不公开源码与权重。
               </p>
 
               <div class="metrics-row metrics-compact" role="list">
                 <div class="metric-box" role="listitem">
                   <span class="metric-val mono">2.57M</span>
-                  <span class="metric-lbl" data-i18n="homelite.mParams">参数量</span>
+                  <span class="metric-lbl" data-i18n="homelite.mParams">参数量 (-14.55%)</span>
                 </div>
                 <div class="metric-box" role="listitem">
                   <span class="metric-val mono">7.20</span>
-                  <span class="metric-lbl">GFLOPs</span>
+                  <span class="metric-lbl" data-i18n="homelite.mFlops">GFLOPs (-11.01%)</span>
                 </div>
                 <div class="metric-box" role="listitem">
-                  <span class="metric-val mono">387</span>
-                  <span class="metric-lbl" data-i18n="homelite.mKeys">纯净部署键</span>
+                  <span class="metric-val mono">7.05 MB</span>
+                  <span class="metric-lbl" data-i18n="homelite.mEngine">TRT 引擎 (-36.8%)</span>
                 </div>
                 <div class="metric-box" role="listitem">
-                  <span class="metric-val mono">308.2</span>
-                  <span class="metric-lbl" data-i18n="homelite.mFps">FPS (TRT FP16)</span>
+                  <span class="metric-val mono">316.7</span>
+                  <span class="metric-lbl" data-i18n="homelite.mFps">FPS 端到端 (TRT)</span>
                 </div>
                 <div class="metric-box" role="listitem">
-                  <span class="metric-val mono">3.261 ms</span>
-                  <span class="metric-lbl" data-i18n="homelite.mP90">P90 端到端</span>
+                  <span class="metric-val mono">+2.87 pt</span>
+                  <span class="metric-lbl" data-i18n="homelite.mMap">mAP@0.5 (p=0.0012)</span>
                 </div>
               </div>
 
@@ -384,7 +384,7 @@
               </ul>
 
               <div class="card-links">
-                <span class="status-note mono" data-i18n="homelite.note">论文手稿准备中 · 暂不提供公开代码链接</span>
+                <span class="status-note mono" data-i18n="homelite.note">论文投稿中 · 暂不提供公开代码链接</span>
               </div>
             </div>
           </article>
@@ -450,13 +450,13 @@
 
               <h3 class="card-title" data-i18n="lander.title">Hiwonder ROSLander（实机落地）</h3>
               <p class="card-summary" data-i18n="lander.summary">
-                完成从仿真走向物理实车的部署链路：搭建静态以太网直连网络免去外网依赖，整理并部署自定义 ROS 工作空间，配置开机自启的 8889 端口 FPV 网页驾驶舱，实现上电即连的图传遥控与实机验证体验。
+                完成从仿真走向物理实车的部署链路：搭建静态以太网直连与自定义隔离 ROS 工作空间，集成 IMU 航向闭环、±π 激光雷达 Fail-Safe 急停、纯只读一键硬件自检与 FPV 2.1 赛博驾驶舱（含远程 AI 控制、5Hz 深度热力图与 92/65 画质切换），附 42 条离线单测 &amp; CI。
               </p>
 
               <div class="mini-stats mono">
                 <span data-i18n="lander.stat1">静态以太网直连</span>
-                <span data-i18n="lander.stat2">自定义 ROS 工作空间</span>
-                <span data-i18n="lander.stat3">8889 端口 FPV 自启</span>
+                <span data-i18n="lander.stat2">42 条离线单测 · CI</span>
+                <span data-i18n="lander.stat3">FPV 2.1 驾驶舱 (:8889)</span>
               </div>
 
               <ul class="tag-list">
