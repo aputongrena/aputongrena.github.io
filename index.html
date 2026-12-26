@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruiqi Li (@aputongrena) — 机器人工程作品集</title>
+  <meta name="description" content="Ruiqi Li (@aputongrena) 个人机器人工程作品集：自主移动机器人导航、ROS 2、Isaac Sim 仿真闭环与边缘视觉感知。">
+  <meta name="theme-color" content="#080d14">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // 首屏防闪烁：在 CSS 渲染前同步恢复用户偏好主题
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('apg_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        var savedLang = localStorage.getItem('apg_lang');
+        if (savedLang === 'en' || savedLang === 'zh') {
+          document.documentElement.lang = savedLang === 'zh' ? 'zh-CN' : 'en';
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip.content">跳转到正文</a>
+
+  <!-- 顶部固定导航栏 -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="aputongrena Robotics">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+          <path d="M9 16a7 7 0 0 1 14 0" stroke="var(--accent-cyan)" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16" cy="18" r="5" fill="var(--bg-elev)" stroke="var(--accent)" stroke-width="1.8"/>
+          <circle cx="16" cy="15.5" r="1.5" fill="var(--accent)"/>
+          <path d="M16 15.5L22 9.5" stroke="var(--accent-cyan)" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">aputongrena <span class="brand-sep">//</span> <span class="brand-sub">Robotics</span></span>
+      </a>
+
+      <nav class="nav-links" id="site-nav" aria-label="Primary Navigation">
+        <a href="#projects" data-i18n="nav.projects">项目</a>
+        <a href="#research" data-i18n="nav.research">研究</a>
+        <a href="#notes" data-i18n="nav.notes">复盘</a>
+        <a href="#stack" data-i18n="nav.stack">技术栈</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn lang-btn" id="lang-toggle" type="button" aria-label="切换语言" data-i18n-aria="aria.langToggle" title="Switch Language / 切换语言">
+          <span class="lang-label" id="lang-label">EN</span>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换暗色或亮色主题" data-i18n-aria="aria.themeToggle" title="Toggle Theme / 切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"/>
+          </svg>
+        </button>
+        <a class="btn btn-sm btn-ghost github-top-btn" href="https://github.com/aputongrena" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="展开导航菜单" data-i18n-aria="aria.menuToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端折叠菜单 -->
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <div class="container mobile-menu-inner">
+        <a href="#projects" data-i18n="nav.projects">项目</a>
+        <a href="#research" data-i18n="nav.research">研究</a>
+        <a href="#notes" data-i18n="nav.notes">复盘</a>
+        <a href="#stack" data-i18n="nav.stack">技术栈</a>
+        <a href="https://github.com/aputongrena" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub 主页</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero 首屏区域：含轻量原生 Canvas 交互式 2D 栅格 + 激光雷达 + A* 路径演示 -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas id="lidar-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="mono" data-i18n="hero.eyebrow">PORTFOLIO // ROBOTICS ENGINEERING</span>
+        </div>
+
+        <h1 class="hero-title" id="hero-title">
+          Ruiqi Li <span class="handle mono">@aputongrena</span>
+        </h1>
+
+        <p class="hero-tagline" data-i18n="hero.tagline">
+          自主移动机器人导航 · ROS 2 · Isaac Sim · 边缘视觉感知
+        </p>
+
+        <p class="hero-desc" data-i18n="hero.desc">
+          聚焦于高可靠移动机器人全栈工程：从 PhysX 物理仿真与跨进程 DDS 通信，到 Slam Toolbox / Nav2 自主导航、轻量化实时检测部署与实机调试闭环。
+        </p>
+
+        <div class="hero-badges" role="list">
+          <span class="hero-badge" role="listitem">
+            <span class="badge-dot"></span>
+            <span data-i18n="hero.badge1">Isaac Sim 6.2 · PhysX 差速闭环</span>
+          </span>
+          <span class="hero-badge" role="listitem">
+            <span class="badge-dot cyan"></span>
+            <span data-i18n="hero.badge2">ROS 2 Jazzy / Humble · Nav2</span>
+          </span>
+          <span class="hero-badge" role="listitem">
+            <span class="badge-dot"></span>
+            <span data-i18n="hero.badge3">308.2 FPS TensorRT FP16 端到端</span>
+          </span>
+          <span class="hero-badge" role="listitem">
+            <span class="badge-dot cyan"></span>
+            <span data-i18n="hero.badge4">54 条离线单测 &amp; GitHub Actions CI</span>
+          </span>
+        </div>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#projects">
+            <span data-i18n="hero.ctaProjects">查看精选项目</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/aputongrena" target="_blank" rel="noopener noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+            </svg>
+            <span data-i18n="hero.ctaGithub">GitHub 主页</span>
+          </a>
+        </div>
+
+        <div class="hero-telemetry mono" id="hero-telemetry">
+          <span class="tel-pill"><span data-i18n="hero.hudGrid">栅格 0.05m</span></span>
+          <span class="tel-pill"><span data-i18n="hero.hudLidar">激光雷达 270°</span></span>
+          <span class="tel-pill interactive-hint" id="hud-goal" data-i18n="hero.hudHint">点击背景空闲栅格可重规划 A* 路径</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选项目区 -->
+    <section class="section" id="projects" aria-labelledby="projects-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index mono">01 // FEATURED PROJECTS</span>
+          <h2 class="section-title" id="projects-heading" data-i18n="projects.title">精选项目</h2>
+          <p class="section-subtitle" data-i18n="projects.subtitle">
+            所有仿真指标、文档链接与演示动图均来自真实仓库记录，点击预览图可放大查看细节。
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <!-- 项目 1：Isaac-Sweeper-ROS2（旗舰双栏卡片） -->
+          <article class="card project-card project-featured">
+            <div class="project-media-col">
+              <div class="media-switcher" role="tablist" aria-label="Isaac-Sweeper-ROS2 演示切换" data-i18n-aria="aria.demoTabs">
+                <button
+                  class="tab-btn is-active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-demo-target="isaac-preview"
+                  data-src="https://raw.githubusercontent.com/aputongrena/isaac-sweeper-ros2/main/assets/demo_nav_a_star.gif"
+                  data-caption-key="isaac.capV3"
+                  data-i18n="isaac.tabV3">
+                  v3.2 建图 + A*
+                </button>
+                <button
+                  class="tab-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-demo-target="isaac-preview"
+                  data-src="https://raw.githubusercontent.com/aputongrena/isaac-sweeper-ros2/main/assets/demo_ros2_closed_loop.gif"
+                  data-caption-key="isaac.capV2"
+                  data-i18n="isaac.tabV2">
+                  v2 反应式避障
+                </button>
+              </div>
+
+              <button
+                class="media-frame lightbox-trigger"
+                type="button"
+                data-lightbox-title-key="isaac.title"
+                data-lightbox-link="https://github.com/aputongrena/isaac-sweeper-ros2"
+                aria-label="放大预览 Isaac-Sweeper-ROS2 演示动图"
+                data-i18n-aria="aria.zoomIsaac">
+                <img
+                  id="isaac-preview"
+                  src="https://raw.githubusercontent.com/aputongrena/isaac-sweeper-ros2/main/assets/demo_nav_a_star.gif"
+                  alt="Isaac-Sweeper-ROS2 v3.2 autonomous mapping and A* navigation demo"
+                  data-caption-key="isaac.capV3"
+                  loading="eager">
+                <span class="media-zoom-hint mono" data-i18n="common.zoom">点击放大</span>
+              </button>
+              <p class="media-caption" id="isaac-caption" data-i18n="isaac.capV3">
+                v3.2 自主建图与手写 8 邻域 A* + Pure Pursuit 导航（30.00 s 实走 13.92 m，73.1% 覆盖，4/4 目标到达）。
+              </p>
+            </div>
+
+            <div class="project-info-col">
+              <div class="card-top-meta">
+                <span class="pill pill-emerald" data-i18n="isaac.badge">开源旗舰 · main</span>
+                <a
+                  class="ci-badge-link"
+                  href="https://github.com/aputongrena/isaac-sweeper-ros2/actions/workflows/ci.yml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub Actions CI 状态"
+                  data-i18n-aria="aria.ciBadge">
+                  <img
+                    src="https://github.com/aputongrena/isaac-sweeper-ros2/actions/workflows/ci.yml/badge.svg"
+                    alt="GitHub Actions CI"
+                    loading="lazy">
+                </a>
+              </div>
+
+              <h3 class="card-title" data-i18n="isaac.title">Isaac-Sweeper-ROS2</h3>
+              <p class="card-summary" data-i18n="isaac.summary">
+                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）与零真值在线建图、BFS 膨胀代价层、手写 8 邻域 A* 及 Pure Pursuit 多目标巡航返航（v3.2）。
+              </p>
+
+              <div class="metrics-row" role="list">
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">30.00 s</span>
+                  <span class="metric-lbl" data-i18n="isaac.mTime">仿真时长</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">13.92 m</span>
+                  <span class="metric-lbl" data-i18n="isaac.mDist">实走里程</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">73.1%</span>
+                  <span class="metric-lbl" data-i18n="isaac.mMap">建图覆盖</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">4 / 4</span>
+                  <span class="metric-lbl" data-i18n="isaac.mGoals">目标到达</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">54</span>
+                  <span class="metric-lbl" data-i18n="isaac.mTests">离线单测</span>
+                </div>
+              </div>
+
+              <ul class="tag-list">
+                <li>Isaac Sim 6.2</li>
+                <li>PhysX</li>
+                <li>ROS 2 Humble</li>
+                <li>FastDDS</li>
+                <li>Log-Odds</li>
+                <li>A* / Pure Pursuit</li>
+                <li>pytest (AST)</li>
+              </ul>
+
+              <div class="card-links">
+                <a class="btn btn-sm btn-primary" href="https://github.com/aputongrena/isaac-sweeper-ros2" target="_blank" rel="noopener noreferrer" data-i18n="common.viewRepo">查看仓库</a>
+                <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/nav_v3_report.md" target="_blank" rel="noopener noreferrer" data-i18n="isaac.linkReport">验收报告</a>
+                <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/CODE_REVIEW.md" target="_blank" rel="noopener noreferrer" data-i18n="isaac.linkReview">审查报告</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 2：ROS2-WS (Jazzy + Nav2) -->
+          <article class="card project-card">
+            <button
+              class="media-frame lightbox-trigger"
+              type="button"
+              data-lightbox-title-key="ros2ws.title"
+              data-lightbox-link="https://github.com/aputongrena/ros2_ws"
+              aria-label="放大预览 ROS2-WS Nav2 导航图"
+              data-i18n-aria="aria.zoomRos2ws">
+              <img
+                src="https://raw.githubusercontent.com/aputongrena/ros2_ws/master/images/day20_nav2.png"
+                alt="ROS2-WS Jazzy Gazebo Harmonic Nav2 costmap and planning view"
+                data-caption-key="ros2ws.cap"
+                loading="lazy">
+              <span class="media-zoom-hint mono" data-i18n="common.zoom">点击放大</span>
+            </button>
+
+            <div class="card-body">
+              <div class="card-top-meta">
+                <span class="pill pill-cyan" data-i18n="ros2ws.badge">开源工程 · master</span>
+              </div>
+
+              <h3 class="card-title" data-i18n="ros2ws.title">ROS2-WS (Jazzy + Nav2)</h3>
+              <p class="card-summary" data-i18n="ros2ws.summary">
+                基于 Ubuntu 24.04 WSL2、ROS 2 Jazzy 与 Gazebo Harmonic 的移动机器人 C++17 工作区：打通激光雷达三向自动绕障、Slam Toolbox 异步 2D 建图（0.05 m 分辨率）、Nav2 全栈自主导航（AMCL + Navfn + MPPI + 碰撞监控），以及 <code>rclcpp_action</code> 四点循环自动巡逻闭环。
+              </p>
+
+              <div class="mini-stats mono">
+                <span data-i18n="ros2ws.stat1">10×10 m 室内场景</span>
+                <span data-i18n="ros2ws.stat2">0.05 m 栅格建图</span>
+                <span data-i18n="ros2ws.stat3">4 点 Action 巡逻</span>
+              </div>
+
+              <ul class="tag-list">
+                <li>ROS 2 Jazzy</li>
+                <li>Gazebo Harmonic</li>
+                <li>Slam Toolbox</li>
+                <li>Nav2 / MPPI</li>
+                <li>C++17</li>
+                <li>rclcpp_action</li>
+                <li>CycloneDDS</li>
+              </ul>
+
+              <div class="card-links">
+                <a class="btn btn-sm btn-primary" href="https://github.com/aputongrena/ros2_ws" target="_blank" rel="noopener noreferrer" data-i18n="common.viewRepo">查看仓库</a>
+                <a class="text-link" href="https://github.com/aputongrena/ros2_ws/blob/master/docs/wsl2_cyclonedds_troubleshooting.md" target="_blank" rel="noopener noreferrer" data-i18n="ros2ws.linkDoc">CycloneDDS 排障复盘</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 3：HomeLite-YOLO（研究亮点，挂载 #research 锚点） -->
+          <article class="card project-card research-card" id="research">
+            <button
+              class="media-frame lightbox-trigger"
+              type="button"
+              data-lightbox-title-key="homelite.title"
+              aria-label="放大预览 HomeLite-YOLO 感知渲染动图"
+              data-i18n-aria="aria.zoomHomelite">
+              <img
+                src="https://raw.githubusercontent.com/aputongrena/isaac-sweeper-ros2/main/assets/demo_vision_perception.gif"
+                alt="HomeLite-YOLO edge visual perception preview render"
+                data-caption-key="homelite.cap"
+                loading="lazy">
+              <span class="media-zoom-hint mono" data-i18n="common.zoom">点击放大</span>
+            </button>
+
+            <div class="card-body">
+              <div class="card-top-meta">
+                <span class="pill pill-amber" data-i18n="homelite.badge">Research · 论文撰写中</span>
+              </div>
+
+              <h3 class="card-title" data-i18n="homelite.title">HomeLite-YOLO（边缘视觉感知）</h3>
+              <p class="card-summary" data-i18n="homelite.summary">
+                面向室内扫地机器人的轻量化实时障碍物检测与零推理开销知识蒸馏研究。仅保留纯净部署权重结构，在不增加部署期算力的前提下兼顾端侧吞吐与低尾延迟；当前展示为独立感知渲染预览，训练脚本与权重暂未公开。
+              </p>
+
+              <div class="metrics-row metrics-compact" role="list">
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">2.57M</span>
+                  <span class="metric-lbl" data-i18n="homelite.mParams">参数量</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">7.20</span>
+                  <span class="metric-lbl">GFLOPs</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">387</span>
+                  <span class="metric-lbl" data-i18n="homelite.mKeys">纯净部署键</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">308.2</span>
+                  <span class="metric-lbl" data-i18n="homelite.mFps">FPS (TRT FP16)</span>
+                </div>
+                <div class="metric-box" role="listitem">
+                  <span class="metric-val mono">3.261 ms</span>
+                  <span class="metric-lbl" data-i18n="homelite.mP90">P90 端到端</span>
+                </div>
+              </div>
+
+              <ul class="tag-list">
+                <li>PyTorch</li>
+                <li>TensorRT FP16</li>
+                <li>Knowledge Distillation</li>
+                <li>Edge Detection</li>
+                <li>Zero-Overhead Deploy</li>
+              </ul>
+
+              <div class="card-links">
+                <span class="status-note mono" data-i18n="homelite.note">论文手稿准备中 · 暂不提供公开代码链接</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 4：Hiwonder ROSLander 实机落地 -->
+          <article class="card project-card hardware-card">
+            <div class="media-frame schematic-frame" aria-hidden="true">
+              <svg class="schematic-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="schem-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M24 0H0v24" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="480" height="270" fill="url(#schem-grid)"/>
+                <!-- 连接线 -->
+                <path d="M126 135h54" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 4"/>
+                <path d="M300 100h50" stroke="#10b981" stroke-width="2"/>
+                <path d="M300 170h50" stroke="#22d3ee" stroke-width="2"/>
+                <!-- 控制端 -->
+                <rect x="28" y="92" width="98" height="86" rx="10" fill="var(--bg-elev-2)" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.5"/>
+                <text x="77" y="128" text-anchor="middle" fill="var(--text)" font-size="13" font-family="ui-monospace, Consolas, monospace" font-weight="600">HOST PC</text>
+                <text x="77" y="148" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-family="ui-monospace, Consolas, monospace">Static Eth</text>
+                <text x="77" y="164" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="ui-monospace, Consolas, monospace">SSH / Web</text>
+                <!-- Jetson Nano 主控 -->
+                <rect x="180" y="70" width="120" height="130" rx="12" fill="var(--bg-elev-2)" stroke="#10b981" stroke-width="1.8"/>
+                <circle cx="200" cy="90" r="3.5" fill="#10b981"/>
+                <text x="240" y="114" text-anchor="middle" fill="var(--text)" font-size="13" font-family="ui-monospace, Consolas, monospace" font-weight="700">JETSON</text>
+                <text x="240" y="132" text-anchor="middle" fill="#10b981" font-size="12" font-family="ui-monospace, Consolas, monospace" font-weight="600">NANO</text>
+                <line x1="198" y1="146" x2="282" y2="146" stroke="currentColor" stroke-opacity="0.16"/>
+                <text x="240" y="166" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="ui-monospace, Consolas, monospace">Custom ROS WS</text>
+                <text x="240" y="182" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="ui-monospace, Consolas, monospace">Auto-Start</text>
+                <!-- 右侧模块 -->
+                <rect x="350" y="64" width="102" height="62" rx="10" fill="var(--bg-elev-2)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5"/>
+                <text x="401" y="91" text-anchor="middle" fill="var(--text)" font-size="11.5" font-family="ui-monospace, Consolas, monospace" font-weight="600">FPV :8889</text>
+                <text x="401" y="110" text-anchor="middle" fill="#10b981" font-size="10" font-family="ui-monospace, Consolas, monospace">Web Cockpit</text>
+
+                <rect x="350" y="144" width="102" height="62" rx="10" fill="var(--bg-elev-2)" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.5"/>
+                <text x="401" y="171" text-anchor="middle" fill="var(--text)" font-size="11.5" font-family="ui-monospace, Consolas, monospace" font-weight="600">ROSLander</text>
+                <text x="401" y="190" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="ui-monospace, Consolas, monospace">Real Chassis</text>
+                <!-- 节点光点 -->
+                <circle cx="153" cy="135" r="3" fill="#22d3ee"/>
+                <circle cx="325" cy="100" r="3" fill="#10b981"/>
+                <circle cx="325" cy="170" r="3" fill="#22d3ee"/>
+              </svg>
+            </div>
+
+            <div class="card-body">
+              <div class="card-top-meta">
+                <span class="pill pill-emerald" data-i18n="lander.badge">实机部署 · Jetson Nano</span>
+              </div>
+
+              <h3 class="card-title" data-i18n="lander.title">Hiwonder ROSLander（实机落地）</h3>
+              <p class="card-summary" data-i18n="lander.summary">
+                完成从仿真走向物理实车的部署链路：搭建静态以太网直连网络免去外网依赖，整理并部署自定义 ROS 工作空间，配置开机自启的 8889 端口 FPV 网页驾驶舱，实现上电即连的图传遥控与实机验证体验。
+              </p>
+
+              <div class="mini-stats mono">
+                <span data-i18n="lander.stat1">静态以太网直连</span>
+                <span data-i18n="lander.stat2">自定义 ROS 工作空间</span>
+                <span data-i18n="lander.stat3">8889 端口 FPV 自启</span>
+              </div>
+
+              <ul class="tag-list">
+                <li>Jetson Nano</li>
+                <li>Linux Networking</li>
+                <li>Static Ethernet</li>
+                <li>ROS Workspace</li>
+                <li>FPV Web UI</li>
+                <li>systemd Auto-Start</li>
+              </ul>
+
+              <div class="card-links">
+                <span class="status-note mono" data-i18n="lander.note">内部实机环境配置 · 不含局域网隐私信息</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工程技术复盘区 -->
+    <section class="section section-alt" id="notes" aria-labelledby="notes-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index mono">02 // ENGINEERING DEEP-DIVES</span>
+          <h2 class="section-title" id="notes-heading" data-i18n="notes.title">工程技术复盘</h2>
+          <p class="section-subtitle" data-i18n="notes.subtitle">
+            从真实踩坑、定位根因到可回归验证的 3 个代表性系统排障与架构案例。
+          </p>
+        </div>
+
+        <div class="notes-grid">
+          <!-- 复盘 1 -->
+          <article class="card note-card">
+            <div class="note-header">
+              <span class="note-num mono">CASE 01</span>
+              <span class="note-tag mono">DDS / WSL2</span>
+            </div>
+            <h3 class="note-title" data-i18n="note1.title">根治 WSL2 回环 &gt;1472B UDP 分片静默丢包</h3>
+            <p class="note-body" data-i18n="note1.body">
+              <strong>现象：</strong><code>/clock</code>、<code>/tf</code>、<code>/odom</code>、<code>/cmd_vel</code> 全部正常，唯独 <code>BEST_EFFORT</code> 的 <code>/scan</code> 断流，导致 AMCL 与代价地图失效。<br>
+              <strong>根因：</strong>181 采样点激光帧序列化后约 1512B，超过 WSL2 <code>mirrored</code> 模式 <code>127.0.0.1</code> 的 1472B 单包阈值，而 CycloneDDS 默认 <code>MaxMessageSize=14720B</code> 不触发分片。<br>
+              <strong>修复：</strong>禁用组播改走回环单播，并显式注入 <code>MaxMessageSize=1400B</code> 与 <code>FragmentSize=1344B</code> 强制 RTPS 分片，全链路恢复稳定。
+            </p>
+            <div class="note-metric mono">1512B &rarr; 1400B / 1344B FRAG</div>
+            <a class="text-link note-link" href="https://github.com/aputongrena/ros2_ws/blob/master/docs/wsl2_cyclonedds_troubleshooting.md" target="_blank" rel="noopener noreferrer" data-i18n="note1.link">
+              阅读完整排障文档 &rarr;
+            </a>
+          </article>
+
+          <!-- 复盘 2 -->
+          <article class="card note-card">
+            <div class="note-header">
+              <span class="note-num mono">CASE 02</span>
+              <span class="note-tag mono">SIM CLOCK</span>
+            </div>
+            <h3 class="note-title" data-i18n="note2.title">0.1× 离屏渲染下的仿真时钟同步纪律</h3>
+            <p class="note-body" data-i18n="note2.body">
+              <strong>现象：</strong>早期版本（v1）机器人在开阔走廊里频繁“假卡死”倒车，20 s 仅走出 1.69 m。<br>
+              <strong>根因：</strong>Isaac Sim 光追离屏渲染约 0.1× 实时速率，墙钟超时在物理机器人几乎未移动时就提前触发。<br>
+              <strong>修复：</strong>所有 <code>/scan</code>、<code>/odom</code>、<code>/tf</code> 统一写入仿真时间戳（<code>frame / fps</code>），控制器超时与卡死历史队列（<code>deque(maxlen=256)</code>）全面切换至仿真时间基准，v3.2 稳定实走 13.92 m 并 4/4 打卡。
+            </p>
+            <div class="note-metric mono">1.69 m (v1) &rarr; 13.92 m (v3.2)</div>
+            <a class="text-link note-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/nav_v3_report.md" target="_blank" rel="noopener noreferrer" data-i18n="note2.link">
+              查看实测验收报告 &rarr;
+            </a>
+          </article>
+
+          <!-- 复盘 3 -->
+          <article class="card note-card">
+            <div class="note-header">
+              <span class="note-num mono">CASE 03</span>
+              <span class="note-tag mono">P0-03 / AST CI</span>
+            </div>
+            <h3 class="note-title" data-i18n="note3.title">spin_once 回调饥饿与 54 条离线 AST 单测</h3>
+            <p class="note-body" data-i18n="note3.body">
+              <strong>现象：</strong>v2（1 个订阅）收到 50.0% 的 <code>/cmd_vel</code>（300/600），v3 扩到 5 个订阅后骤降至 18.8%（169/900）。<br>
+              <strong>根因：</strong>每帧仅调用一次 <code>rclpy.spin_once(..., timeout_sec=0.0)</code>，高频 <code>/map</code> 与 <code>/nav_status</code> 抢占了控制回调。<br>
+              <strong>修复：</strong>落地有界排空 <code>drain_callbacks</code>（上限 64）与 <code>sanitize_cmd_vel</code> 限幅防 NaN/Inf；同时用 AST 加载器剥离重依赖，让 54 条 <code>pytest</code> 用例无需 GPU / Isaac / ROS 2 即可在 CI 秒级回归。
+            </p>
+            <div class="note-metric mono">54 TESTS · ZERO GPU / ROS 2 CI</div>
+            <div class="note-link-group">
+              <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/CODE_REVIEW.md" target="_blank" rel="noopener noreferrer" data-i18n="note3.linkReview">CODE_REVIEW.md &rarr;</a>
+              <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/tests/_loader.py" target="_blank" rel="noopener noreferrer" data-i18n="note3.linkLoader">tests/_loader.py &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 技术栈矩阵 -->
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index mono">03 // TECH STACK</span>
+          <h2 class="section-title" id="stack-heading" data-i18n="stack.title">技术栈矩阵</h2>
+          <p class="section-subtitle" data-i18n="stack.subtitle">
+            围绕移动机器人“感知 — 定位建图 — 规划控制 — 仿真与端侧落地”构建的工程能力结构。
+          </p>
+        </div>
+
+        <div class="stack-grid">
+          <div class="card stack-card">
+            <h3 class="stack-title" data-i18n="stack.g1">Navigation &amp; SLAM</h3>
+            <ul class="stack-list">
+              <li>Nav2</li>
+              <li>AMCL</li>
+              <li>NavfnPlanner</li>
+              <li>MPPIController</li>
+              <li>Slam Toolbox</li>
+              <li>Log-Odds Grid</li>
+              <li>BFS Costmap</li>
+              <li>8-Neighbour A*</li>
+              <li>Pure Pursuit</li>
+            </ul>
+          </div>
+
+          <div class="card stack-card">
+            <h3 class="stack-title" data-i18n="stack.g2">Simulation &amp; Sim2Real</h3>
+            <ul class="stack-list">
+              <li>Isaac Sim 6.2</li>
+              <li>PhysX Articulation</li>
+              <li>Gazebo Harmonic</li>
+              <li>ros_gz_bridge</li>
+              <li>USD / URDF / SDF</li>
+              <li>Analytic 2D LiDAR</li>
+              <li>Sim-Time Sync</li>
+            </ul>
+          </div>
+
+          <div class="card stack-card">
+            <h3 class="stack-title" data-i18n="stack.g3">ROS 2 &amp; Systems</h3>
+            <ul class="stack-list">
+              <li>ROS 2 Jazzy / Humble</li>
+              <li>C++17 / rclcpp</li>
+              <li>rclcpp_action</li>
+              <li>Python / rclpy</li>
+              <li>FastDDS &amp; CycloneDDS</li>
+              <li>Ubuntu / WSL2</li>
+              <li>CMake / colcon</li>
+              <li>pytest (AST) / CI</li>
+            </ul>
+          </div>
+
+          <div class="card stack-card">
+            <h3 class="stack-title" data-i18n="stack.g4">Edge AI &amp; Deployment</h3>
+            <ul class="stack-list">
+              <li>TensorRT FP16</li>
+              <li>PyTorch</li>
+              <li>Knowledge Distillation</li>
+              <li>Edge Detection</li>
+              <li>Jetson Nano</li>
+              <li>OpenCV / NumPy</li>
+              <li>Static Ethernet</li>
+              <li>FPV Web Cockpit</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 极简页脚 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="footer-brand mono">aputongrena // Robotics</div>
+        <p class="footer-note" data-i18n="footer.note">
+          欢迎通过 GitHub Issues / Discussions 交流移动机器人导航、ROS 2 仿真与边缘部署实践。
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/aputongrena" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/aputongrena/isaac-sweeper-ros2" target="_blank" rel="noopener noreferrer">isaac-sweeper-ros2</a>
+        <a href="https://github.com/aputongrena/ros2_ws" target="_blank" rel="noopener noreferrer">ros2_ws</a>
+        <a href="#top" data-i18n="footer.top">返回顶部 &uarr;</a>
+      </div>
+    </div>
+    <div class="container footer-bottom mono">
+      <span data-i18n="footer.copy">&copy; 2026 Ruiqi Li (@aputongrena) · 纯静态零依赖构建 · GitHub Pages</span>
+    </div>
+  </footer>
+
+  <!-- 轻量 Lightbox 弹窗 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <h3 class="lightbox-title" id="lightbox-title">Preview</h3>
+        <button class="icon-btn lightbox-close" id="lightbox-close" type="button" aria-label="关闭预览" data-i18n-aria="aria.closeLightbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <div class="lightbox-foot">
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+        <a class="btn btn-sm btn-secondary" id="lightbox-link" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="common.openSource">查看源仓库</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
