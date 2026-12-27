@@ -126,7 +126,7 @@
           </span>
           <span class="hero-badge" role="listitem">
             <span class="badge-dot cyan"></span>
-            <span data-i18n="hero.badge4">127 离线 / 77 真库 / 49 实机单测 &amp; CI</span>
+            <span data-i18n="hero.badge4">182 离线 / 77 真库 / 49 实机单测 &amp; CI</span>
           </span>
         </div>
 
@@ -232,7 +232,7 @@
 
               <h3 class="card-title" data-i18n="isaac.title">Isaac-Sweeper-ROS2</h3>
               <p class="card-summary" data-i18n="isaac.summary">
-                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）、零真值在线建图与手写 8 邻域 A* + Pure Pursuit 导航（v3.2），以及纯 Python DWA 局部规划器与 6 场景对比基准（含离线交互回放器）。
+                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）、零真值在线建图与手写 8 邻域 A* + Pure Pursuit 导航（v3.2），以及纯 Python DWA 局部规划器与 6 场景对比基准（含离线交互回放器）。新增 Nav2 风格膨胀层 + 路径平滑器（最大曲率降 47.8%、安全裕度提升近翻倍）。
               </p>
 
               <div class="metrics-row" role="list">
@@ -253,7 +253,7 @@
                   <span class="metric-lbl" data-i18n="isaac.mGoals">目标到达</span>
                 </div>
                 <div class="metric-box" role="listitem">
-                  <span class="metric-val mono">127</span>
+                  <span class="metric-val mono">182</span>
                   <span class="metric-lbl" data-i18n="isaac.mTests">离线单测</span>
                 </div>
               </div>
@@ -536,13 +536,13 @@
               <span class="note-num mono">CASE 03</span>
               <span class="note-tag mono">P0-03 / AST CI</span>
             </div>
-            <h3 class="note-title" data-i18n="note3.title">spin_once 回调饥饿与 127 条离线单测</h3>
+            <h3 class="note-title" data-i18n="note3.title">spin_once 回调饥饿与 182 条离线单测</h3>
             <p class="note-body" data-i18n="note3.body">
               <strong>现象：</strong>v2（1 个订阅）收到 50.0% 的 <code>/cmd_vel</code>（300/600），v3 扩到 5 个订阅后骤降至 18.8%（169/900）。<br>
               <strong>根因：</strong>每帧仅调用一次 <code>rclpy.spin_once(..., timeout_sec=0.0)</code>，高频 <code>/map</code> 与 <code>/nav_status</code> 抢占了控制回调。<br>
-              <strong>修复：</strong>落地有界排空 <code>drain_callbacks</code>（上限 64）与 <code>sanitize_cmd_vel</code> 限幅防 NaN/Inf；同时用 AST 加载器剥离重依赖并叠加 DWA 边界测试，让 127 条 <code>pytest</code> 用例无需 GPU / Isaac / ROS 2 即可在 CI 秒级回归。
+              <strong>修复：</strong>落地有界排空 <code>drain_callbacks</code>（上限 64）与 <code>sanitize_cmd_vel</code> 限幅防 NaN/Inf；同时用 AST 加载器剥离重依赖并叠加 DWA、膨胀层与路径平滑边界测试，让 182 条 <code>pytest</code> 用例无需 GPU / Isaac / ROS 2 即可在 CI 秒级回归。
             </p>
-            <div class="note-metric mono">127 TESTS · ZERO GPU / ROS 2 CI</div>
+            <div class="note-metric mono">182 TESTS · ZERO GPU / ROS 2 CI</div>
             <div class="note-link-group">
               <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/CODE_REVIEW.md" target="_blank" rel="noopener noreferrer" data-i18n="note3.linkReview">CODE_REVIEW.md &rarr;</a>
               <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/tests/_loader.py" target="_blank" rel="noopener noreferrer" data-i18n="note3.linkLoader">tests/_loader.py &rarr;</a>
