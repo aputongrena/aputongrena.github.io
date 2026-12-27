@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>路径规划算法实验室 · 2D 机器人仿真与多算法 PK</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .nav-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: rgba(15, 23, 42, 0.82);
+      color: #bae6fd;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .back-home-link:hover {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.18);
+      color: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .nav-header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .nav-header-actions .status-pill {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#btnPlan">跳到规划控制</a>
+  <div class="app-shell">
+    <!-- 左侧主工作区：地图画布 + 图例 + 同图对比 PK 面板 -->
+    <main class="viewport-panel" id="mainWorkspace">
+      <header class="viewport-header">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div class="brand-text">
+            <h1>路径规划算法实验室</h1>
+            <p class="subtitle">左键绘制/编辑，右键快擦；支持 6 大规划算法实时演示、双层膨胀代价层与同图 PK 评测</p>
+          </div>
+        </div>
+        <div class="nav-header-actions">
+          <a class="back-home-link" href="../../" aria-label="返回个人作品集首页">← 返回作品集</a>
+          <div class="status-pill" id="statusPill" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
+            <span class="status-indicator" aria-hidden="true"></span>
+            <span id="statusText">就绪 · 可直接开始规划</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="canvas-stage" id="canvasStage" role="region" aria-label="2D 仿真地图画布区">
+        <canvas id="mapCanvas" aria-label="2D 网格地图画布，左键绘制或编辑，右键擦除"></canvas>
+      </section>
+
+      <footer class="legend-bar" role="region" aria-label="地图图例">
+        <div class="legend-item"><span class="swatch swatch-start"></span>起点</div>
+        <div class="legend-item"><span class="swatch swatch-goal"></span>终点</div>
+        <div class="legend-item"><span class="swatch swatch-wall"></span>障碍物</div>
+        <div class="legend-item"><span class="swatch swatch-dynamic"></span>动态障碍物</div>
+        <div class="legend-item"><span class="swatch swatch-lethal"></span>危险红区(禁行)</div>
+        <div class="legend-item"><span class="swatch swatch-soft"></span>软代价黄区(慎行)</div>
+        <div class="legend-item"><span class="swatch swatch-explored"></span>探索波前 / 采样树</div>
+        <div class="legend-item"><span class="swatch swatch-dwa-arc"></span>DWA 预测弧线</div>
+        <div class="legend-item"><span class="swatch swatch-path"></span>规划路径</div>
+        <div class="legend-item"><span class="swatch swatch-lidar"></span>雷达命中点</div>
+        <div class="legend-item"><span class="swatch swatch-robot"></span>机器人小车</div>
+      </footer>
+
+      <!-- 同地图多算法对比 PK 面板 -->
+      <section class="pk-panel" id="pkPanel" role="region" aria-label="同地图算法对比 PK 面板">
+        <div class="pk-header">
+          <div class="pk-title-group">
+            <h2 class="pk-title">同地图对比 PK</h2>
+            <span class="pk-subtitle" id="pkMeta" aria-live="polite" aria-atomic="true">勾选算法后点击「一键同图 PK」，在完全相同的地图、起终点与代价层下同步评测</span>
+          </div>
+          <div class="pk-actions">
+            <div class="pk-view-switch" role="group" aria-label="PK 画布叠加模式">
+              <button class="pk-mode-btn active" id="btnPkOverlay" type="button" aria-pressed="true" title="叠加显示所有参与 PK 算法的路径">叠加全部路径</button>
+              <button class="pk-mode-btn" id="btnPkSingle" type="button" aria-pressed="false" title="仅高亮显示选中行的算法路径与探索过程">聚焦选中算法</button>
+              <button class="pk-mode-btn pk-mode-clear" id="btnPkClear" type="button" aria-label="清除画布上的 PK 对比结果" title="清除画布上的 PK 叠加结果">清除对比</button>
+            </div>
+            <button id="btnRunPk" class="btn btn-pk" type="button" aria-keyshortcuts="P" title="一键同图 PK（快捷键 P）">
+              <span class="btn-icon" aria-hidden="true">⚔</span>
+              一键同图 PK
+            </button>
+          </div>
+        </div>
+
+        <div class="pk-algo-checks" id="pkAlgoChecks" role="group" aria-label="参与 PK 的算法">
+          <label class="pk-check" data-algo="astar"><input type="checkbox" value="astar" checked /><span class="algo-dot dot-astar"></span>A*</label>
+          <label class="pk-check" data-algo="dijkstra"><input type="checkbox" value="dijkstra" checked /><span class="algo-dot dot-dijkstra"></span>Dijkstra</label>
+          <label class="pk-check" data-algo="jps"><input type="checkbox" value="jps" checked /><span class="algo-dot dot-jps"></span>JPS</label>
+          <label class="pk-check" data-algo="rrt"><input type="checkbox" value="rrt" checked /><span class="algo-dot dot-rrt"></span>RRT</label>
+          <label class="pk-check" data-algo="rrt_star"><input type="checkbox" value="rrt_star" checked /><span class="algo-dot dot-rrt_star"></span>RRT*</label>
+          <label class="pk-check" data-algo="dwa"><input type="checkbox" value="dwa" checked /><span class="algo-dot dot-dwa"></span>DWA</label>
+        </div>
+
+        <p class="pk-scroll-hint" aria-hidden="true">← 左右滑动表格查看全部指标 →</p>
+
+        <div class="pk-table-wrap" id="pkTableWrap" role="region" aria-label="算法对比结果表格，可横向滚动" tabindex="0">
+          <table class="pk-table" role="table" aria-label="算法对比结果表">
+            <thead>
+              <tr>
+                <th scope="col">算法</th>
+                <th scope="col">探索节点 / 采样点数</th>
+                <th scope="col">路径长度（格）</th>
+                <th scope="col">平滑度（累计转向角）</th>
+                <th scope="col">规划耗时（ms）</th>
+              </tr>
+            </thead>
+            <tbody id="pkTableBody">
+              <tr class="pk-empty-row">
+                <td colspan="5">尚未运行同图对比，点击右上角「一键同图 PK」立即生成实测数据；点击或按 Enter/Space 聚焦结果行可在画布高亮对应算法路径与探索过程。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧控制面板 -->
+    <aside class="control-panel" aria-label="仿真控制面板">
+      <!-- 核心操作 -->
+      <section class="panel-card" role="region" aria-label="规划控制">
+        <h2 class="card-title">规划控制</h2>
+        <button id="btnPlan" class="btn btn-primary btn-block" type="button" aria-keyshortcuts="Space" title="开始规划 / 运行中则停止并重置小车（快捷键 Space）">
+          <span class="btn-icon" aria-hidden="true">▶</span>
+          开始规划
+        </button>
+        <div class="btn-row">
+          <button id="btnResetRobot" class="btn btn-secondary" type="button" aria-keyshortcuts="R" title="重置小车回到起点（快捷键 R）">重置小车</button>
+          <button id="btnClearMap" class="btn btn-danger" type="button" aria-label="清空地图上所有障碍物">清空地图</button>
+        </div>
+      </section>
+
+      <!-- 算法选择器 -->
+      <section class="panel-card" role="region" aria-label="规划算法选择">
+        <h2 class="card-title">规划算法选择</h2>
+        <div class="algo-grid" id="algoGrid" role="group" aria-label="规划算法">
+          <button class="algo-btn active" data-algo="astar" type="button" aria-pressed="true" aria-keyshortcuts="1" title="切换至 A*（快捷键 1）">
+            <span class="algo-dot dot-astar" aria-hidden="true"></span>
+            <span class="algo-name">A*</span>
+          </button>
+          <button class="algo-btn" data-algo="dijkstra" type="button" aria-pressed="false" aria-keyshortcuts="2" title="切换至 Dijkstra（快捷键 2）">
+            <span class="algo-dot dot-dijkstra" aria-hidden="true"></span>
+            <span class="algo-name">Dijkstra</span>
+          </button>
+          <button class="algo-btn" data-algo="jps" type="button" aria-pressed="false" aria-keyshortcuts="3" title="切换至 JPS（快捷键 3）">
+            <span class="algo-dot dot-jps" aria-hidden="true"></span>
+            <span class="algo-name">JPS</span>
+          </button>
+          <button class="algo-btn" data-algo="rrt" type="button" aria-pressed="false" aria-keyshortcuts="4" title="切换至 RRT（快捷键 4）">
+            <span class="algo-dot dot-rrt" aria-hidden="true"></span>
+            <span class="algo-name">RRT</span>
+          </button>
+          <button class="algo-btn" data-algo="rrt_star" type="button" aria-pressed="false" aria-keyshortcuts="5" title="切换至 RRT*（快捷键 5）">
+            <span class="algo-dot dot-rrt_star" aria-hidden="true"></span>
+            <span class="algo-name">RRT*</span>
+          </button>
+          <button class="algo-btn" data-algo="dwa" type="button" aria-pressed="false" aria-keyshortcuts="6" title="切换至 DWA（快捷键 6）">
+            <span class="algo-dot dot-dwa" aria-hidden="true"></span>
+            <span class="algo-name">DWA</span>
+          </button>
+        </div>
+        <p class="algo-desc" id="algoDesc">启发式图搜索：兼顾探索速度与全局最短路径，支持双层软代价绕行。</p>
+        <label class="toggle-row toggle-compact" for="dwaGuideToggle">
+          <span class="toggle-info">
+            <span class="toggle-title">DWA 全局距离引导</span>
+            <span class="toggle-desc">开启避免 U 型凹槽卡死；关闭体验纯局部 DWA</span>
+          </span>
+          <span class="switch switch-lime">
+            <input id="dwaGuideToggle" type="checkbox" checked aria-label="DWA 全局距离引导开关" />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </section>
+
+      <!-- 画笔工具 -->
+      <section class="panel-card" role="region" aria-label="地图编辑">
+        <h2 class="card-title">地图编辑</h2>
+        <div class="tool-grid" role="group" aria-label="编辑工具">
+          <button class="tool-btn active" data-tool="draw" type="button" aria-pressed="true">绘制障碍物</button>
+          <button class="tool-btn" data-tool="erase" type="button" aria-pressed="false">擦除障碍物</button>
+          <button class="tool-btn" data-tool="start" type="button" aria-pressed="false">设置起点</button>
+          <button class="tool-btn" data-tool="goal" type="button" aria-pressed="false">设置终点</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnRandomObstacles" class="btn btn-ghost" type="button">随机障碍物</button>
+          <button id="btnRandomMaze" class="btn btn-ghost" type="button">随机迷宫</button>
+        </div>
+        <button id="btnAddDynamic" class="btn btn-dynamic btn-block-sm" type="button">
+          <span class="btn-icon" aria-hidden="true">＋</span>
+          添加动态障碍物
+        </button>
+      </section>
+
+      <!-- 参数调节 -->
+      <section class="panel-card" role="region" aria-label="运行参数">
+        <h2 class="card-title">运行参数</h2>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="speedSlider">小车速度</label>
+            <span class="value-badge" id="speedValue">6.0 格/秒</span>
+          </div>
+          <input id="speedSlider" type="range" min="1" max="18" step="0.5" value="6" />
+        </div>
+
+        <label class="toggle-row" for="lidarToggle">
+          <span class="toggle-info">
+            <span class="toggle-title">开启激光雷达</span>
+            <span class="toggle-desc">360° 扫描射线与障碍物命中点云</span>
+          </span>
+          <span class="switch switch-cyan">
+            <input id="lidarToggle" type="checkbox" checked aria-label="开关 360 度激光雷达" aria-keyshortcuts="L" />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="costmap-box">
+          <label class="toggle-row toggle-borderless" for="inflateToggle">
+            <span class="toggle-info">
+              <span class="toggle-title">双层膨胀代价层</span>
+              <span class="toggle-desc">红圈禁行（致死），黄圈高代价尽量绕行</span>
+            </span>
+            <span class="switch">
+              <input id="inflateToggle" type="checkbox" aria-label="开关双层膨胀代价层" aria-keyshortcuts="I" />
+              <span class="slider"></span>
+            </span>
+          </label>
+          <div class="costmap-sliders" id="costmapSliders">
+            <div class="mini-control">
+              <div class="control-label-row">
+                <label for="lethalRadiusSlider">致死红区半径</label>
+                <span class="value-badge value-badge-rose" id="lethalRadiusValue">1.0 格</span>
+              </div>
+              <input id="lethalRadiusSlider" type="range" min="0.8" max="1.5" step="0.1" value="1.0" />
+            </div>
+            <div class="mini-control">
+              <div class="control-label-row">
+                <label for="softRadiusSlider">软代价黄区半径</label>
+                <span class="value-badge value-badge-amber" id="softRadiusValue">2.5 格</span>
+              </div>
+              <input id="softRadiusSlider" type="range" min="1.6" max="3.8" step="0.1" value="2.5" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 实时数据 -->
+      <section class="panel-card" role="region" aria-label="实时指标">
+        <h2 class="card-title">实时指标</h2>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">路径长度</span>
+            <span class="metric-value" id="metricLength">--<small>格</small></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">平滑度（转向）</span>
+            <span class="metric-value" id="metricSmooth">--<small>°</small></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" id="metricExploredLabel">探索节点数</span>
+            <span class="metric-value" id="metricExplored">0<small>个</small></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">规划耗时</span>
+            <span class="metric-value" id="metricTime">0.00<small>ms</small></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 提示区 -->
+      <section class="panel-tip" id="hintBox" role="note" aria-live="polite">
+        当前提示：默认已生成示例障碍物，点击「开始规划」可演示当前算法，或点击「一键同图 PK」横向对比 6 大算法性能！
+      </section>
+
+      <!-- 快捷键速览（极简折叠条） -->
+      <details class="shortcut-card" id="shortcutCard">
+        <summary class="shortcut-summary">
+          <span class="shortcut-title">快捷键速览</span>
+          <span class="shortcut-preview" aria-hidden="true"><kbd>Space</kbd><kbd>R</kbd><kbd>P</kbd><kbd>1</kbd>–<kbd>6</kbd></span>
+        </summary>
+        <ul class="shortcut-list" aria-label="键盘快捷键列表">
+          <li><kbd>Space</kbd><span>开始规划（运行中则停止并重置小车）</span></li>
+          <li><kbd>R</kbd><span>重置小车回到起点</span></li>
+          <li><kbd>P</kbd><span>一键同图 PK 对比</span></li>
+          <li><kbd>L</kbd><span>开关 360° 激光雷达</span></li>
+          <li><kbd>I</kbd><span>开关双层膨胀代价层</span></li>
+          <li><span class="kbd-range"><kbd>1</kbd>–<kbd>6</kbd></span><span>切换 A* / Dijkstra / JPS / RRT / RRT* / DWA</span></li>
+          <li><span class="kbd-range"><kbd>Enter</kbd>/<kbd>Space</kbd></span><span>PK 表格行上聚焦或取消聚焦算法</span></li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

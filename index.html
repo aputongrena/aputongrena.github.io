@@ -126,7 +126,7 @@
           </span>
           <span class="hero-badge" role="listitem">
             <span class="badge-dot cyan"></span>
-            <span data-i18n="hero.badge4">54 条离线单测 &amp; GitHub Actions CI</span>
+            <span data-i18n="hero.badge4">127 离线 / 77 真库 / 49 实机单测 &amp; CI</span>
           </span>
         </div>
 
@@ -232,7 +232,7 @@
 
               <h3 class="card-title" data-i18n="isaac.title">Isaac-Sweeper-ROS2</h3>
               <p class="card-summary" data-i18n="isaac.summary">
-                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）与零真值在线建图、BFS 膨胀代价层、手写 8 邻域 A* 及 Pure Pursuit 多目标巡航返航（v3.2）。
+                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）、零真值在线建图与手写 8 邻域 A* + Pure Pursuit 导航（v3.2），以及纯 Python DWA 局部规划器与 6 场景对比基准（含离线交互回放器）。
               </p>
 
               <div class="metrics-row" role="list">
@@ -253,7 +253,7 @@
                   <span class="metric-lbl" data-i18n="isaac.mGoals">目标到达</span>
                 </div>
                 <div class="metric-box" role="listitem">
-                  <span class="metric-val mono">54</span>
+                  <span class="metric-val mono">127</span>
                   <span class="metric-lbl" data-i18n="isaac.mTests">离线单测</span>
                 </div>
               </div>
@@ -265,11 +265,14 @@
                 <li>FastDDS</li>
                 <li>Log-Odds</li>
                 <li>A* / Pure Pursuit</li>
+                <li>DWA</li>
                 <li>pytest (AST)</li>
               </ul>
 
               <div class="card-links">
                 <a class="btn btn-sm btn-primary" href="https://github.com/aputongrena/isaac-sweeper-ros2" target="_blank" rel="noopener noreferrer" data-i18n="common.viewRepo">查看仓库</a>
+                <a class="btn btn-sm btn-secondary" href="demos/dwa-viewer/" data-i18n="isaac.linkDemo">DWA 在线演示</a>
+                <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/dwa_local_planner_guide.md" target="_blank" rel="noopener noreferrer" data-i18n="isaac.linkDwaGuide">DWA 指南</a>
                 <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/nav_v3_report.md" target="_blank" rel="noopener noreferrer" data-i18n="isaac.linkReport">验收报告</a>
                 <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/CODE_REVIEW.md" target="_blank" rel="noopener noreferrer" data-i18n="isaac.linkReview">审查报告</a>
               </div>
@@ -300,13 +303,13 @@
 
               <h3 class="card-title" data-i18n="ros2ws.title">ROS2-WS (Jazzy + Nav2)</h3>
               <p class="card-summary" data-i18n="ros2ws.summary">
-                基于 Ubuntu 24.04 WSL2、ROS 2 Jazzy 与 Gazebo Harmonic 的移动机器人 C++17 工作区：打通激光雷达三向自动绕障、Slam Toolbox 异步 2D 建图（0.05 m 分辨率）、Nav2 全栈自主导航（AMCL + Navfn + MPPI + 碰撞监控），以及 <code>rclcpp_action</code> 四点循环自动巡逻闭环。
+                基于 Ubuntu 24.04 WSL2、ROS 2 Jazzy 与 Gazebo Harmonic 的移动机器人 C++17 工作区（推进至 Day 23–25 实战，配 77 项真库单测）：打通激光雷达三向自动绕障、Slam Toolbox 异步 2D 建图（0.05 m 分辨率）、Nav2 全栈自主导航（AMCL + Navfn + MPPI + 碰撞监控），以及 <code>rclcpp_action</code> 四点循环自动巡逻闭环。
               </p>
 
               <div class="mini-stats mono">
                 <span data-i18n="ros2ws.stat1">10×10 m 室内场景</span>
                 <span data-i18n="ros2ws.stat2">0.05 m 栅格建图</span>
-                <span data-i18n="ros2ws.stat3">4 点 Action 巡逻</span>
+                <span data-i18n="ros2ws.stat3">Day 23–25 · 77 项真库单测</span>
               </div>
 
               <ul class="tag-list">
@@ -321,6 +324,7 @@
 
               <div class="card-links">
                 <a class="btn btn-sm btn-primary" href="https://github.com/aputongrena/ros2_ws" target="_blank" rel="noopener noreferrer" data-i18n="common.viewRepo">查看仓库</a>
+                <a class="btn btn-sm btn-secondary" href="demos/nav-lab/" data-i18n="ros2ws.linkDemo">规划实验室在线演示</a>
                 <a class="text-link" href="https://github.com/aputongrena/ros2_ws/blob/master/docs/wsl2_cyclonedds_troubleshooting.md" target="_blank" rel="noopener noreferrer" data-i18n="ros2ws.linkDoc">CycloneDDS 排障复盘</a>
               </div>
             </div>
@@ -450,12 +454,12 @@
 
               <h3 class="card-title" data-i18n="lander.title">Hiwonder ROSLander（实机落地）</h3>
               <p class="card-summary" data-i18n="lander.summary">
-                完成从仿真走向物理实车的部署链路：搭建静态以太网直连与自定义隔离 ROS 工作空间，集成 IMU 航向闭环、±π 激光雷达 Fail-Safe 急停、纯只读一键硬件自检与 FPV 2.1 赛博驾驶舱（含远程 AI 控制、5Hz 深度热力图与 92/65 画质切换），附 42 条离线单测 &amp; CI。
+                完成从仿真走向物理实车的部署链路：搭建静态以太网直连与自定义隔离 ROS 工作空间，集成 IMU 航向闭环、±π 激光雷达 Fail-Safe 急停、纯只读一键硬件自检与 FPV 2.1 赛博驾驶舱（含远程 AI 控制、5Hz 深度热力图与 92/65 画质切换），附 49 条离线单测 &amp; CI。
               </p>
 
               <div class="mini-stats mono">
                 <span data-i18n="lander.stat1">静态以太网直连</span>
-                <span data-i18n="lander.stat2">42 条离线单测 · CI</span>
+                <span data-i18n="lander.stat2">49 条离线单测 · CI</span>
                 <span data-i18n="lander.stat3">FPV 2.1 驾驶舱 (:8889)</span>
               </div>
 
@@ -532,13 +536,13 @@
               <span class="note-num mono">CASE 03</span>
               <span class="note-tag mono">P0-03 / AST CI</span>
             </div>
-            <h3 class="note-title" data-i18n="note3.title">spin_once 回调饥饿与 54 条离线 AST 单测</h3>
+            <h3 class="note-title" data-i18n="note3.title">spin_once 回调饥饿与 127 条离线单测</h3>
             <p class="note-body" data-i18n="note3.body">
               <strong>现象：</strong>v2（1 个订阅）收到 50.0% 的 <code>/cmd_vel</code>（300/600），v3 扩到 5 个订阅后骤降至 18.8%（169/900）。<br>
               <strong>根因：</strong>每帧仅调用一次 <code>rclpy.spin_once(..., timeout_sec=0.0)</code>，高频 <code>/map</code> 与 <code>/nav_status</code> 抢占了控制回调。<br>
-              <strong>修复：</strong>落地有界排空 <code>drain_callbacks</code>（上限 64）与 <code>sanitize_cmd_vel</code> 限幅防 NaN/Inf；同时用 AST 加载器剥离重依赖，让 54 条 <code>pytest</code> 用例无需 GPU / Isaac / ROS 2 即可在 CI 秒级回归。
+              <strong>修复：</strong>落地有界排空 <code>drain_callbacks</code>（上限 64）与 <code>sanitize_cmd_vel</code> 限幅防 NaN/Inf；同时用 AST 加载器剥离重依赖并叠加 DWA 边界测试，让 127 条 <code>pytest</code> 用例无需 GPU / Isaac / ROS 2 即可在 CI 秒级回归。
             </p>
-            <div class="note-metric mono">54 TESTS · ZERO GPU / ROS 2 CI</div>
+            <div class="note-metric mono">127 TESTS · ZERO GPU / ROS 2 CI</div>
             <div class="note-link-group">
               <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/docs/CODE_REVIEW.md" target="_blank" rel="noopener noreferrer" data-i18n="note3.linkReview">CODE_REVIEW.md &rarr;</a>
               <a class="text-link" href="https://github.com/aputongrena/isaac-sweeper-ros2/blob/main/tests/_loader.py" target="_blank" rel="noopener noreferrer" data-i18n="note3.linkLoader">tests/_loader.py &rarr;</a>
