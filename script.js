@@ -109,6 +109,7 @@
       'slamlab.stat2': '建图准确率 95.0–97.8%',
       'slamlab.stat3': '83 条 pytest 单测',
       'slamlab.linkDemo': '打开 SLAM 在线实验室',
+      'slamlab.linkRepo': '源码',
       'slamlab.linkTry': '体验 EKF 融合模式',
 
       'notes.title': '工程技术复盘',
@@ -231,6 +232,7 @@
       'slamlab.stat2': 'Map Acc 95.0–97.8%',
       'slamlab.stat3': '83 pytest Tests',
       'slamlab.linkDemo': 'Open SLAM Live Lab',
+      'slamlab.linkRepo': 'GitHub Repo',
       'slamlab.linkTry': 'Try EKF Fusion',
 
       'notes.title': 'Engineering Deep-Dives',
