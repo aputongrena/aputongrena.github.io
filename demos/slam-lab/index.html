@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2D 激光定位与建图交互实验室 — AMCL · EKF · Log-Odds</title>
+  <title>2D 激光定位与建图交互实验室 — AMCL · EKF · Log-Odds · ICP</title>
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="stylesheet" href="style.css" />
   <script>
-    // 首屏防闪烁：在样式渲染前同步恢复用户主题偏好
+    // 首屏防闪烁：在样式渲染前同步恢复用户主题与语言偏好
     (function () {
       try {
         var t = localStorage.getItem('slam_lab_theme');
         if (t === 'light' || t === 'dark') {
           document.documentElement.setAttribute('data-theme', t);
+        }
+        var l = localStorage.getItem('slam_lab_lang');
+        if (l === 'en' || l === 'zh') {
+          document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
         }
       } catch (e) {}
     })();
@@ -25,26 +29,33 @@
       <div class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <div>
-          <h1 class="brand-title">2D 激光定位与建图交互实验室</h1>
-          <p class="brand-sub">纯静态零外链仿真 · AMCL 粒子滤波 · EKF 多传感器融合 · Log-Odds 在线建图</p>
+          <h1 class="brand-title" data-i18n="brand.title">2D 激光定位与建图交互实验室</h1>
+          <p class="brand-sub" data-i18n="brand.sub">纯静态零外链仿真 · AMCL 粒子滤波 · EKF 融合 · Log-Odds 建图 · ICP 扫描配准</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <a class="back-home-link" href="../../" aria-label="返回个人主页">← 返回主页</a>
-        <div class="mode-tabs" role="tablist" aria-label="仿真模式切换">
+        <a class="back-home-link" href="../../" data-i18n="nav.backHome" data-i18n-aria="aria.backHome" aria-label="返回个人主页">← 返回主页</a>
+        <div class="mode-tabs" role="tablist" aria-label="仿真模式切换" data-i18n-aria="aria.modeTabs">
           <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="amcl">
-            <span class="tab-idx">1</span> AMCL 定位
+            <span class="tab-idx">1</span> <span data-i18n="tab.amcl">AMCL 定位</span>
           </button>
           <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="ekf">
-            <span class="tab-idx">2</span> EKF 融合
+            <span class="tab-idx">2</span> <span data-i18n="tab.ekf">EKF 融合</span>
           </button>
           <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="mapping">
-            <span class="tab-idx">3</span> 在线建图
+            <span class="tab-idx">3</span> <span data-i18n="tab.mapping">在线建图</span>
+          </button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="icp">
+            <span class="tab-idx">4</span> <span data-i18n="tab.icp">ICP 配准</span>
           </button>
         </div>
 
-        <button class="btn-icon" id="btnTheme" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        <button class="btn-icon btn-lang mono" id="btnLang" type="button" aria-label="切换语言" data-i18n-aria="aria.langToggle" title="Switch Language / 切换语言">
+          <span id="langLabel">EN</span>
+        </button>
+
+        <button class="btn-icon" id="btnTheme" type="button" aria-label="切换深浅主题" data-i18n-aria="aria.themeToggle" title="切换深浅主题">
           <span id="themeIcon" aria-hidden="true">☀</span>
         </button>
       </div>
@@ -56,49 +67,70 @@
         <div class="stage-header">
           <div class="stage-meta">
             <span class="status-badge" id="statusBadge" data-state="running">运行中</span>
-            <span class="mode-desc" id="modeDesc">实时展示 300 粒子云、激光射线与估计位姿，点击「绑架机器人」观察自适应重定位恢复</span>
+            <span class="mode-desc" id="modeDesc">实时渲染粒子云、激光射线与估计位姿；点击「一键绑架机器人」观察自适应重定位恢复</span>
           </div>
-          <div class="map-switcher" role="group" aria-label="选择室内地图">
-            <button class="chip is-active" type="button" data-map="living_room">客厅家具</button>
-            <button class="chip" type="button" data-map="corridor">长走廊退化</button>
-            <button class="chip" type="button" data-map="maze">多房间迷宫</button>
+          <div class="map-switcher" role="group" aria-label="选择室内地图" data-i18n-aria="aria.mapSwitcher">
+            <button class="chip is-active" type="button" data-map="living_room" data-i18n="map.living_room">客厅家具</button>
+            <button class="chip" type="button" data-map="corridor" data-i18n="map.corridor">长走廊退化</button>
+            <button class="chip" type="button" data-map="maze" data-i18n="map.maze">多房间迷宫</button>
           </div>
         </div>
 
         <div class="canvas-card">
-          <canvas id="simCanvas" width="900" height="600" aria-label="2D 激光定位与建图主仿真画布"></canvas>
-          <div class="canvas-overlay-hint mono" id="canvasHint">Space 播放/暂停 · R 重置 · K 绑架 · 1/2/3 切模式</div>
+          <canvas id="simCanvas" width="900" height="600" aria-label="2D 激光定位与建图主仿真画布" data-i18n-aria="aria.simCanvas"></canvas>
+          <div class="canvas-overlay-hint mono" id="canvasHint" data-i18n="hint.canvas">Space 播放/暂停 · R 重置 · K 绑架 · 1/2/3/4 切模式 · I 开关 ICP 叠加</div>
         </div>
 
-        <div class="legend-bar" id="legendBar" aria-label="图例说明"></div>
+        <div class="legend-bar" id="legendBar" aria-label="图例说明" data-i18n-aria="aria.legendBar"></div>
 
-        <section class="chart-card" aria-label="实时指标曲线">
+        <section class="chart-card" aria-label="实时指标曲线" data-i18n-aria="aria.chartCard">
           <div class="chart-head">
-            <span class="chart-title" id="chartTitle">实时定位误差 RMSE 与有效粒子数 N_eff 曲线</span>
+            <span class="chart-title" id="chartTitle">实时位置误差（蓝）与归一化有效粒子数 N_eff/N（橙虚线）</span>
             <div class="chart-legend" id="chartLegend"></div>
           </div>
-          <canvas id="chartCanvas" width="900" height="150" aria-label="实时指标曲线画布"></canvas>
+          <canvas id="chartCanvas" width="900" height="150" aria-label="实时指标曲线画布" data-i18n-aria="aria.chartCanvas"></canvas>
+        </section>
+
+        <!-- ICP 叠加模式下可折叠显示的迭代收敛曲线卡片 -->
+        <section class="chart-card icp-chart-card" id="icpChartCard" aria-label="ICP 迭代收敛曲线" data-i18n-aria="aria.icpChartCard" hidden>
+          <div class="chart-head">
+            <span class="chart-title" id="icpChartTitle" data-i18n="icp.overlayChartTitle">ICP 实时帧间迭代收敛曲线（RMSE vs 迭代次数）</span>
+            <div class="icp-overlay-meta mono" id="icpOverlayMeta">RMSE 0.000 m · 0 iters</div>
+          </div>
+          <canvas id="icpChartCanvas" width="900" height="130" aria-label="ICP 迭代收敛曲线画布" data-i18n-aria="aria.icpChartCanvas"></canvas>
         </section>
       </main>
 
       <!-- 右侧控制面板 -->
-      <aside class="control-col" aria-label="仿真参数与控制">
+      <aside class="control-col" aria-label="仿真参数与控制" data-i18n-aria="aria.controlCol">
         <!-- 核心操作区 -->
         <section class="panel-card">
-          <div class="panel-title">运行控制</div>
+          <div class="panel-title" data-i18n="panel.runControls">运行控制</div>
           <div class="btn-grid">
-            <button class="btn btn-primary" id="btnPlayPause" type="button" title="播放或暂停（Space）">暂停</button>
-            <button class="btn btn-secondary" id="btnStep" type="button" title="单步推进">单步</button>
-            <button class="btn btn-secondary" id="btnReset" type="button" title="重置仿真（R）">重置</button>
+            <button class="btn btn-primary" id="btnPlayPause" type="button" data-i18n="btn.pause">暂停</button>
+            <button class="btn btn-secondary" id="btnStep" type="button" data-i18n="btn.step">单步</button>
+            <button class="btn btn-secondary" id="btnReset" type="button" data-i18n="btn.reset">重置</button>
           </div>
-          <button class="btn btn-kidnap" id="btnKidnap" type="button" title="一键瞬移机器人验证重定位恢复（K）">
+          <button class="btn btn-kidnap" id="btnKidnap" type="button" data-i18n="btn.kidnap">
             ⚡ 一键绑架机器人 (K)
           </button>
+
+          <!-- ICP 迭代配准可视化开关（在全部模式下随时可切换） -->
+          <label class="icp-switch-row" id="icpSwitchWrap" for="chkIcpOverlay">
+            <span class="icp-switch-copy">
+              <strong data-i18n="icp.toggleTitle">ICP 迭代配准可视化</strong>
+              <small data-i18n="icp.toggleDesc">叠加源/目标点云、配准曲线与 RMSE (I)</small>
+            </span>
+            <span class="switch-control">
+              <input type="checkbox" id="chkIcpOverlay" />
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
         </section>
 
         <!-- 实时 KPI 读数 -->
         <section class="panel-card">
-          <div class="panel-title">实时遥测指标</div>
+          <div class="panel-title" data-i18n="panel.telemetry">实时遥测指标</div>
           <div class="kpi-grid" id="kpiGrid">
             <div class="kpi-box">
               <span class="kpi-label" id="kpiLabel0">AMCL 误差</span>
@@ -119,33 +151,91 @@
           </div>
         </section>
 
-        <!-- 建图专用：巡航 / 遥控模式与方向键 -->
-        <section class="panel-card" id="mappingControls" hidden>
-          <div class="panel-title">建图驾驶控制</div>
-          <div class="drive-mode-row">
-            <button class="chip is-active" id="btnAutoCruise" type="button">自动巡航</button>
-            <button class="chip" id="btnManualDrive" type="button">手动遥控</button>
-          </div>
-          <label class="toggle-row">
-            <input type="checkbox" id="chkShowTruthWall" />
-            <span>叠加淡色真值墙轮廓对比</span>
-          </label>
-          <div class="dpad" aria-label="屏幕方向键">
-            <button class="dpad-btn dpad-up" type="button" data-dir="up" aria-label="前进">↑</button>
-            <button class="dpad-btn dpad-left" type="button" data-dir="left" aria-label="左转">←</button>
-            <button class="dpad-btn dpad-down" type="button" data-dir="down" aria-label="后退">↓</button>
-            <button class="dpad-btn dpad-right" type="button" data-dir="right" aria-label="右转">→</button>
-          </div>
-          <p class="tiny-note">支持键盘 <code>WASD</code> 或 <code>↑↓←→</code> 直接接管遥控</p>
-        </section>
-
-        <!-- 噪声与算法参数滑块 -->
-        <section class="panel-card">
-          <div class="panel-title">实时参数调节</div>
+        <!-- ICP 专属交互调参面板 -->
+        <section class="panel-card" id="icpControls" hidden>
+          <div class="panel-title" data-i18n="panel.icpControls">ICP 扫描配准参数</div>
 
           <div class="slider-group">
             <div class="slider-row">
-              <label for="sliderOdomNoise">里程计漂移噪声</label>
+              <label for="sliderIcpYaw" data-i18n="icp.lblYaw">初值偏航误差</label>
+              <span class="mono" id="valIcpYaw">28°</span>
+            </div>
+            <input id="sliderIcpYaw" type="range" min="-55" max="55" step="1" value="28" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="sliderIcpTrans" data-i18n="icp.lblTrans">初值平移偏移</label>
+              <span class="mono" id="valIcpTrans">0.24 m</span>
+            </div>
+            <input id="sliderIcpTrans" type="range" min="0" max="0.6" step="0.02" value="0.24" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="sliderIcpOutlier" data-i18n="icp.lblOutlier">局部外点噪声比例</label>
+              <span class="mono" id="valIcpOutlier">15%</span>
+            </div>
+            <input id="sliderIcpOutlier" type="range" min="0" max="35" step="5" value="15" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="sliderIcpDist" data-i18n="icp.lblDist">对应点距离阈值</label>
+              <span class="mono" id="valIcpDist">1.00 m</span>
+            </div>
+            <input id="sliderIcpDist" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="selectIcpKernel" data-i18n="icp.lblKernel">鲁棒核外点剔除</label>
+            </div>
+            <select id="selectIcpKernel" class="select-input">
+              <option value="huber" data-i18n="icp.kernelHuber">Huber 鲁棒核</option>
+              <option value="cauchy" data-i18n="icp.kernelCauchy">Cauchy 鲁棒核</option>
+              <option value="none" data-i18n="icp.kernelNone">无鲁棒核（最小二乘）</option>
+            </select>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="chkIcpLinks" checked />
+            <span data-i18n="icp.chkLinks">显示最近邻对应点连线</span>
+          </label>
+
+          <div class="icp-btn-row">
+            <button class="btn btn-primary" id="btnIcpRerun" type="button" data-i18n="icp.btnRerun">重新配准</button>
+            <button class="btn btn-secondary" id="btnIcpStepIter" type="button" data-i18n="icp.btnStepIter">单步迭代</button>
+          </div>
+        </section>
+
+        <!-- 建图专用：巡航 / 遥控模式与方向键 -->
+        <section class="panel-card" id="mappingControls" hidden>
+          <div class="panel-title" data-i18n="panel.mappingControls">建图驾驶控制</div>
+          <div class="drive-mode-row">
+            <button class="chip is-active" id="btnAutoCruise" type="button" data-i18n="btn.autoCruise">自动巡航</button>
+            <button class="chip" id="btnManualDrive" type="button" data-i18n="btn.manualDrive">手动遥控</button>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkShowTruthWall" />
+            <span data-i18n="chk.truthWall">叠加淡色真值墙轮廓对比</span>
+          </label>
+          <div class="dpad" aria-label="屏幕方向键" data-i18n-aria="aria.dpad">
+            <button class="dpad-btn dpad-up" type="button" data-dir="up" aria-label="前进" data-i18n-aria="aria.dirUp">↑</button>
+            <button class="dpad-btn dpad-left" type="button" data-dir="left" aria-label="左转" data-i18n-aria="aria.dirLeft">←</button>
+            <button class="dpad-btn dpad-down" type="button" data-dir="down" aria-label="后退" data-i18n-aria="aria.dirDown">↓</button>
+            <button class="dpad-btn dpad-right" type="button" data-dir="right" aria-label="右转" data-i18n-aria="aria.dirRight">→</button>
+          </div>
+          <p class="tiny-note" data-i18n="note.teleop">支持键盘 <code>WASD</code> 或 <code>↑↓←→</code> 直接接管遥控</p>
+        </section>
+
+        <!-- 噪声与算法参数滑块 -->
+        <section class="panel-card" id="paramSlidersCard">
+          <div class="panel-title" data-i18n="panel.params">实时参数调节</div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="sliderOdomNoise" data-i18n="param.odomNoise">里程计漂移噪声</label>
               <span class="mono" id="valOdomNoise">1.0×</span>
             </div>
             <input id="sliderOdomNoise" type="range" min="0" max="3" step="0.1" value="1.0" />
@@ -153,23 +243,23 @@
 
           <div class="slider-group">
             <div class="slider-row">
-              <label for="sliderImuNoise">IMU 航向噪声</label>
-              <span class="mono" id="valImuNoise">0.04 rad</span>
+              <label for="sliderImuNoise" data-i18n="param.imuNoise">IMU 航向噪声</label>
+              <span class="mono" id="valImuNoise">0.040 rad</span>
             </div>
             <input id="sliderImuNoise" type="range" min="0.005" max="0.25" step="0.005" value="0.04" />
           </div>
 
           <div class="slider-group">
             <div class="slider-row">
-              <label for="sliderLidarNoise">激光测距噪声</label>
-              <span class="mono" id="valLidarNoise">0.03 m</span>
+              <label for="sliderLidarNoise" data-i18n="param.lidarNoise">激光测距噪声</label>
+              <span class="mono" id="valLidarNoise">0.030 m</span>
             </div>
             <input id="sliderLidarNoise" type="range" min="0" max="0.15" step="0.005" value="0.03" />
           </div>
 
           <div class="slider-group" id="groupParticles">
             <div class="slider-row">
-              <label for="sliderParticles">AMCL 粒子数量</label>
+              <label for="sliderParticles" data-i18n="param.particles">AMCL 粒子数量</label>
               <span class="mono" id="valParticles">300</span>
             </div>
             <input id="sliderParticles" type="range" min="100" max="600" step="50" value="300" />
@@ -177,7 +267,7 @@
 
           <div class="slider-group">
             <div class="slider-row">
-              <label for="sliderSpeed">仿真速度倍率</label>
+              <label for="sliderSpeed" data-i18n="param.speed">仿真速度倍率</label>
               <span class="mono" id="valSpeed">1.0×</span>
             </div>
             <input id="sliderSpeed" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
@@ -186,15 +276,14 @@
 
         <!-- 简明原理提示 -->
         <section class="panel-card help-card">
-          <div class="panel-title">快捷键与原理提示</div>
-          <p class="tiny-note" id="algoTip">
-            <strong>AMCL</strong> 通过激光雷达命中墙体的欧氏距离场给每个粒子打分；绑架后若平均命中率骤降，自动注入全局随机粒子并经低方差重采样快速锁定新位置。
-          </p>
-          <div class="kbd-list mono">
+          <div class="panel-title" data-i18n="panel.help">快捷键与原理提示</div>
+          <p class="tiny-note" id="algoTip"></p>
+          <div class="kbd-list mono" data-i18n="note.kbd">
             <span><kbd>Space</kbd> 播放/暂停</span>
             <span><kbd>R</kbd> 重置</span>
             <span><kbd>K</kbd> 绑架</span>
-            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 模式</span>
+            <span><kbd>I</kbd> ICP 开关</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 模式</span>
             <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 遥控</span>
           </div>
         </section>

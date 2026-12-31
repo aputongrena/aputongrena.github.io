@@ -126,7 +126,7 @@
           </span>
           <span class="hero-badge" role="listitem">
             <span class="badge-dot cyan"></span>
-            <span data-i18n="hero.badge4">182 离线 / 83 SLAM / 77 真库 / 49 实机单测</span>
+            <span data-i18n="hero.badge4">182 离线 / 100 SLAM / 77 真库 / 49 实机单测</span>
           </span>
         </div>
 
@@ -520,8 +520,8 @@
                 <circle cx="210" cy="158" r="9" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2.2"/>
                 <line x1="210" y1="158" x2="225" y2="150" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
                 <!-- 角标文字 -->
-                <text x="60" y="56" fill="var(--text-muted)" font-size="11" font-family="ui-monospace, Consolas, monospace">AMCL · EKF · LOG-ODDS</text>
-                <text x="330" y="220" fill="#22d3ee" font-size="10.5" font-family="ui-monospace, Consolas, monospace">83 TESTS · OFFLINE</text>
+                <text x="60" y="56" fill="var(--text-muted)" font-size="11" font-family="ui-monospace, Consolas, monospace">AMCL · EKF · ICP · LOG-ODDS</text>
+                <text x="322" y="220" fill="#22d3ee" font-size="10.5" font-family="ui-monospace, Consolas, monospace">100 TESTS · OFFLINE</text>
               </svg>
             </div>
 
@@ -532,21 +532,21 @@
 
               <h3 class="card-title" data-i18n="slamlab.title">2D 激光 SLAM 定位与建图实验室</h3>
               <p class="card-summary" data-i18n="slamlab.summary">
-                纯 Python（NumPy）+ 零外链 Canvas 交互实验室，覆盖室内定位与建图全链路：AMCL 粒子滤波（似然场 + 低方差重采样 + 一键绑架重定位恢复）、EKF 多传感器融合（实时 95% 置信椭圆）以及 Log-Odds 在线占据栅格建图。三地图量化基准中 EKF 误差降 45×–77×、AMCL 达 1.6–2.8 cm 精度，配 83 条边界 pytest 单测。
+                纯 Python（NumPy）+ 零外链中英双语 Canvas 交互实验室，覆盖室内定位与建图全链路：AMCL 粒子滤波（似然场 + 低方差重采样 + 一键绑架重定位恢复）、EKF 多传感器融合（实时 95% 置信椭圆）、2D Point-to-Point ICP 扫描配准（鲁棒核 + 闭式 SVD + 实时收敛曲线）以及 Log-Odds 在线占据栅格建图。三地图基准中 ICP-Map 达 1.0–1.7 cm、AMCL 达 1.6–2.8 cm 精度，配 100 条边界 pytest 单测。
               </p>
 
               <div class="mini-stats mono">
-                <span data-i18n="slamlab.stat1">AMCL 1.6–2.8 cm RMSE</span>
+                <span data-i18n="slamlab.stat1">ICP-Map 1.0–1.7 cm RMSE</span>
                 <span data-i18n="slamlab.stat2">建图准确率 95.0–97.8%</span>
-                <span data-i18n="slamlab.stat3">83 条 pytest 单测</span>
+                <span data-i18n="slamlab.stat3">100 条 pytest 单测</span>
               </div>
 
               <ul class="tag-list">
                 <li>AMCL</li>
                 <li>EKF Fusion</li>
+                <li>2D ICP (SVD)</li>
                 <li>Log-Odds</li>
                 <li>Bresenham</li>
-                <li>Likelihood Field</li>
                 <li>Kidnapped Robot</li>
                 <li>NumPy / Canvas</li>
               </ul>
@@ -554,7 +554,7 @@
               <div class="card-links">
                 <a class="btn btn-sm btn-primary" href="demos/slam-lab/" data-i18n="slamlab.linkDemo">打开 SLAM 在线实验室</a>
                 <a class="btn btn-sm btn-secondary" href="https://github.com/aputongrena/slam-localization-lab" target="_blank" rel="noopener noreferrer" data-i18n="slamlab.linkRepo">源码</a>
-                <a class="text-link" href="demos/slam-lab/#ekf" data-i18n="slamlab.linkTry">体验 EKF 融合模式</a>
+                <a class="text-link" href="demos/slam-lab/#icp" data-i18n="slamlab.linkTry">体验 ICP 迭代配准</a>
               </div>
             </div>
           </article>
