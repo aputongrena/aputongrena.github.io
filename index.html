@@ -126,7 +126,7 @@
           </span>
           <span class="hero-badge" role="listitem">
             <span class="badge-dot cyan"></span>
-            <span data-i18n="hero.badge4">248 离线 / 100 SLAM / 77 真库 / 49 实机单测</span>
+            <span data-i18n="hero.badge4">248 离线 / 100 SLAM / 534 真库 / 57 实机单测</span>
           </span>
         </div>
 
@@ -232,7 +232,7 @@
 
               <h3 class="card-title" data-i18n="isaac.title">Isaac-Sweeper-ROS2</h3>
               <p class="card-summary" data-i18n="isaac.summary">
-                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）、零真值在线建图与 A* + Pure Pursuit 导航（v3.2），以及 v3 动态行人环境、Nav2 膨胀层/路径平滑器与 **GPU 批量向量化 MPPI**（RTX 5090 实测碰撞率 `75%→25%`，CUDA Graph 峰值 **`675.3M traj-steps/s`**，附纯 NumPy CPU 回退与双语离线交互回放器）。
+                在 NVIDIA Isaac Sim 6.2 内以纯 USD 代码搭建 PhysX 差速轮扫地机，通过独立外部 ROS 2 Humble 进程经真实 FastDDS 闭环驱动：涵盖反应式避障（v2）、零真值在线建图与 A* + Pure Pursuit 导航（v3.2），以及 v3 动态行人环境、Nav2 膨胀层/路径平滑器与 GPU 批量向量化 MPPI（RTX 5090 实测碰撞率 75%→25%，CUDA Graph 峰值 675.3M traj-steps/s，附纯 NumPy CPU 回退与双语离线交互回放器）。
               </p>
 
               <div class="metrics-row" role="list">
@@ -304,21 +304,21 @@
 
               <h3 class="card-title" data-i18n="ros2ws.title">ROS2-WS (Jazzy + Nav2)</h3>
               <p class="card-summary" data-i18n="ros2ws.summary">
-                基于 Ubuntu 24.04 WSL2、ROS 2 Jazzy 与 Gazebo Harmonic 的移动机器人 C++17 工作区（推进至 Day 23–25 实战，配 77 项真库单测）：打通激光雷达三向自动绕障、Slam Toolbox 异步 2D 建图（0.05 m 分辨率）、Nav2 全栈自主导航（AMCL + Navfn + MPPI + 碰撞监控），以及 <code>rclcpp_action</code> 四点循环自动巡逻闭环。
+                基于 Ubuntu 24.04 WSL2、ROS 2 Jazzy 与 Gazebo Harmonic 的移动机器人 C++17 工作区（完成 Day 23–40 全栈，配 534 项真库与 ASan/UBSan 单测）：覆盖 Lifecycle/Action/BT 恢复、零堆分配 MPPI（P99 157–202 μs）、Hybrid A* 曲率约束、2D 位姿图回环优化（Cholesky LLᵀ）、shared_mutex 热更新插件工厂及 CycloneDDS 1400B 分片根治。
               </p>
 
               <div class="mini-stats mono">
-                <span data-i18n="ros2ws.stat1">10×10 m 室内场景</span>
-                <span data-i18n="ros2ws.stat2">0.05 m 栅格建图</span>
-                <span data-i18n="ros2ws.stat3">Day 23–25 · 77 项真库单测</span>
+                <span data-i18n="ros2ws.stat1">A*+RPP P99 0.42–0.60 μs</span>
+                <span data-i18n="ros2ws.stat2">Hybrid+MPPI P99 157–202 μs</span>
+                <span data-i18n="ros2ws.stat3">Day 23–40 · 534 项真库/ASan 单测</span>
               </div>
 
               <ul class="tag-list">
                 <li>ROS 2 Jazzy</li>
                 <li>Gazebo Harmonic</li>
-                <li>Slam Toolbox</li>
-                <li>Nav2 / MPPI</li>
-                <li>C++17</li>
+                <li>Hybrid A* / MPPI</li>
+                <li>PoseGraph2D</li>
+                <li>C++17 / ASan</li>
                 <li>rclcpp_action</li>
                 <li>CycloneDDS</li>
               </ul>
@@ -455,12 +455,12 @@
 
               <h3 class="card-title" data-i18n="lander.title">Hiwonder ROSLander（实机落地）</h3>
               <p class="card-summary" data-i18n="lander.summary">
-                完成从仿真走向物理实车的部署链路：搭建静态以太网直连与自定义隔离 ROS 工作空间，集成 IMU 航向闭环、±π 激光雷达 Fail-Safe 急停、纯只读一键硬件自检与 FPV 2.1 赛博驾驶舱（含远程 AI 控制、5Hz 深度热力图与 92/65 画质切换），附 49 条离线单测 &amp; CI。
+                完成从仿真走向物理实车的部署链路：搭建静态以太网直连与自定义隔离 ROS 工作空间，集成 IMU 航向闭环、±π 激光雷达 Fail-Safe 急停、纯只读一键硬件自检与 FPV 2.1 赛博驾驶舱（含远程 AI 控制、5Hz 深度热力图、92/65 画质切换与白名单 eco/perf 电源切换），附 57 条离线单测 &amp; CI。
               </p>
 
               <div class="mini-stats mono">
-                <span data-i18n="lander.stat1">静态以太网直连</span>
-                <span data-i18n="lander.stat2">49 条离线单测 · CI</span>
+                <span data-i18n="lander.stat1">eco(5W) / perf(10W) 切换</span>
+                <span data-i18n="lander.stat2">57 条离线单测 · CI</span>
                 <span data-i18n="lander.stat3">FPV 2.1 驾驶舱 (:8889)</span>
               </div>
 
